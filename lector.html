@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BiblioLibre - Lector accesible con vista antes/después, voz, búsqueda y EPUB.">
+  <title>BiblioLibre — Lector accesible</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="reader-page">
+  <a class="skip-link" href="#contenido-lectura">Saltar al contenido de lectura</a>
+
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <div class="brand">
+        <p class="brand-mark" aria-hidden="true">BL</p>
+        <div>
+          <p class="brand-name">BiblioLibre</p>
+          <p class="brand-tagline" id="lector-subtitulo">Lector accesible</p>
+        </div>
+      </div>
+      <nav aria-label="Principal">
+        <ul class="nav-list">
+          <li><a href="index.html">Catálogo</a></li>
+          <li><a href="#controles-lectura">Controles</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido-principal" tabindex="-1">
+    <section class="reader-hero" aria-labelledby="libro-titulo">
+      <div class="container">
+        <p class="eyebrow">Pantalla 2 · Visor de estudio</p>
+        <h1 id="libro-titulo">Cargando texto...</h1>
+        <p id="libro-meta" class="section-desc"></p>
+      </div>
+    </section>
+
+    <section id="controles-lectura" class="section reader-controls-section" aria-labelledby="controles-titulo">
+      <div class="container">
+        <h2 id="controles-titulo" class="sr-only">Controles de lectura</h2>
+
+        <div class="controls-grid">
+          <div class="panel control-panel">
+            <h3>Vista</h3>
+            <p class="help-text" id="vista-ayuda">Compara el PDF escaneado con la versión accesible estructurada.</p>
+            <div class="btn-group" role="radiogroup" aria-label="Modo de vista">
+              <label class="radio-btn">
+                <input type="radio" name="vista" value="despues" checked>
+                <span>Después (accesible)</span>
+              </label>
+              <label class="radio-btn">
+                <input type="radio" name="vista" value="antes">
+                <span>Antes (escaneado)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="panel control-panel">
+            <h3>Lectura en voz alta</h3>
+            <div class="tts-controls">
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" id="btn-leer">Leer</button>
+                <button type="button" class="btn btn-secondary" id="btn-pausar" disabled>Pausar</button>
+                <button type="button" class="btn btn-secondary" id="btn-detener" disabled>Detener</button>
+              </div>
+              <label class="field" for="velocidad-voz">
+                <span class="field-label">Velocidad: <span id="velocidad-valor">1.0</span>x</span>
+                <input id="velocidad-voz" type="range" min="0.6" max="1.8" step="0.1" value="1.0"
+                  aria-describedby="velocidad-ayuda">
+              </label>
+              <p id="velocidad-ayuda" class="help-text">Ajusta la velocidad de lectura. La voz usa Web Speech API del navegador.</p>
+              <label class="field" for="modo-lectura">
+                <span class="field-label">Modo de lectura</span>
+                <select id="modo-lectura">
+                  <option value="parrafo">Por párrafo</option>
+                  <option value="oracion">Por oración</option>
+                </select>
+              </label>
+            </div>
+            <p id="estado-voz" class="process-status" role="status" aria-live="polite" aria-atomic="true"></p>
+          </div>
+
+          <div class="panel control-panel">
+            <h3>Búsqueda y marcadores</h3>
+            <label class="field" for="buscar-texto">
+              <span class="field-label">Búsqueda exacta en el texto</span>
+              <input id="buscar-texto" type="search" placeholder="Ej.: debido proceso" autocomplete="off">
+            </label>
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary" id="btn-buscar">Buscar</button>
+              <button type="button" class="btn btn-secondary" id="btn-limpiar-busqueda">Limpiar</button>
+            </div>
+            <p id="estado-busqueda" class="process-status" role="status" aria-live="polite" aria-atomic="true"></p>
+            <div class="bookmark-row">
+              <button type="button" class="btn btn-secondary" id="btn-marcador">Agregar marcador (Ctrl+M)</button>
+            </div>
+            <div>
+              <p class="field-label">Marcadores</p>
+              <ul id="lista-marcadores" class="bookmark-list" aria-label="Marcadores guardados">
+                <li class="muted" id="sin-marcadores">No hay marcadores aún.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="panel control-panel">
+            <h3>Exportar</h3>
+            <p class="help-text">Descarga el texto estructurado en EPUB3 para usarlo en NVDA, VoiceOver o EasyReader.</p>
+            <button type="button" class="btn btn-primary" id="btn-epub">Descargar .epub</button>
+            <p id="estado-epub" class="process-status" role="status" aria-live="polite" aria-atomic="true"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="area-lectura-titulo">
+      <div class="container reader-layout">
+        <aside class="toc-panel panel" aria-labelledby="toc-titulo">
+          <h2 id="toc-titulo">Índice navegable</h2>
+          <p class="help-text">Generado desde la jerarquía H1–H3. Usa Enter para saltar a una sección.</p>
+          <nav aria-label="Índice del libro">
+            <ul id="toc-lista" class="toc-list"></ul>
+          </nav>
+        </aside>
+
+        <div class="reading-area panel">
+          <div class="reading-area-head">
+            <h2 id="area-lectura-titulo">Contenido</h2>
+            <p id="vista-actual" class="badge badge-ok" aria-live="polite">Vista: Después (accesible)</p>
+          </div>
+
+          <div id="vista-antes" class="content-view" hidden aria-labelledby="antes-titulo">
+            <h3 id="antes-titulo">Antes: PDF escaneado / bloqueado</h3>
+            <p class="warning-note"><strong>Simulación:</strong> representa barreras comunes en PDFs escaneados: sin jerarquía semántica, encabezados repetidos, orden de lectura deficiente y texto difícil para lectores de pantalla.</p>
+            <div class="scan-mock" aria-label="Simulación de página escaneada inaccesible">
+              <div class="scan-page">
+                <p class="scan-header">BIBLIOTECA UNIVERSITARIA - MATERIAL DIGITALIZADO - PÁG. 12</p>
+                <p class="scan-noise">ARGUMENTACIÓN  JURÍDICA  -  CAPÍ-</p>
+                <p class="scan-noise">TULO  DE  MUESTRA</p>
+                <p class="scan-noise">1.  Fundamentación  y  mo-</p>
+                <p class="scan-noise">tivación  Las  decisiones  deben...</p>
+                <p class="scan-noise">[Imagen: texto escaneado sin capa OCR correcta]</p>
+                <p class="scan-noise">TABLA  CRITERIO  APLICACIÓN  OBSERVA-</p>
+                <p class="scan-noise">CIÓN  Claridad  Alta  Requiere  revisión</p>
+                <p class="scan-header">BIBLIOTECA UNIVERSITARIA - MATERIAL DIGITALIZADO - PÁG. 12</p>
+                <p class="scan-noise">Nota: ver pie de página 1 en imagen inferior (no enlazada).</p>
+              </div>
+            </div>
+          </div>
+
+          <article id="contenido-lectura" class="content-view reading-content" aria-labelledby="libro-titulo" tabindex="-1">
+            <!-- Renderizado por JS -->
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>Atajos:</strong> Tab navega controles, Ctrl+M agrega marcador, Ctrl+B busca, Esc detiene la voz.</p>
+      <p>La IA/OCR puede cometer errores en escaneos deteriorados o contenido complejo; este prototipo declara validación humana pendiente.</p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/epub.js"></script>
+  <script src="js/reader.js"></script>
+</body>
+</html>

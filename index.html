@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="demo ua cloud con integracion bibliolibre - lectura accesible para bibliografia universitaria">
+  <title>UA Cloud - Mis servicios | BiblioLibre</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/ua-bibliolibre.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">saltar al contenido principal</a>
+  <a class="skip-link" href="#servicios-heading">saltar a mis servicios</a>
+
+  <div class="ua-shell">
+    <header class="ua-topbar" role="banner">
+      <div class="ua-brand">
+        <div class="ua-logo" aria-hidden="true">UA</div>
+        <div class="ua-brand-text">
+          <p class="ua-brand-name"><span>U</span>A Cloud</p>
+          <p class="ua-brand-sub">portal institucional demo</p>
+        </div>
+      </div>
+      <div class="ua-topbar-actions">
+        <button type="button" class="ua-icon-btn ua-hide-mobile" aria-label="notificaciones, sin notificaciones nuevas">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11a6 6 0 1 0-12 0v5l-2 2v1h16v-1l-2-2z"/></svg>
+        </button>
+        <button type="button" class="ua-icon-btn" aria-label="menu de usuario">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="ua-body">
+      <nav class="ua-sidebar" aria-label="navegacion principal">
+        <p class="ua-nav-title">menu</p>
+        <ul class="ua-nav-list">
+          <li><a href="#" aria-current="page"><svg class="ua-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>dashboard</a></li>
+          <li><a href="#servicios"><svg class="ua-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/></svg>mis servicios</a></li>
+          <li><a href="#"><svg class="ua-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3h-1V1h-2v2H8V1H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H5V8h14v11z"/></svg>calendario</a></li>
+          <li><a href="#"><svg class="ua-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>correo</a></li>
+        </ul>
+        <p class="ua-nav-title">ayuda</p>
+        <ul class="ua-nav-list">
+          <li><a href="#"><svg class="ua-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18h2v-2h-2v2zm1-16a9 9 0 0 0-9 9h2a7 7 0 1 1 7 7v3h2v-1.17A9 9 0 0 0 12 2z"/></svg>mesa de ayuda</a></li>
+        </ul>
+      </nav>
+
+      <main id="main-content" class="ua-main" tabindex="-1">
+        <section class="ua-welcome" aria-labelledby="welcome-heading">
+          <h1 id="welcome-heading">¡Bienvenido a <span class="ua-u">U</span>A Cloud!</h1>
+          <p>accede a tus servicios institucionales desde un solo lugar.</p>
+        </section>
+
+        <section id="servicios" class="ua-section" aria-labelledby="servicios-heading">
+          <div class="ua-section-head">
+            <h2 id="servicios-heading">Mis servicios</h2>
+            <p>navega con tab y activa con enter o espacio.</p>
+          </div>
+
+          <div class="services-grid" role="list" aria-label="servicios disponibles">
+            <button type="button" class="service-card svc-red" role="listitem" aria-label="abrir canvas">
+              <span class="svc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3zm0 14.09L4.26 13 12 8.91 19.74 13 12 17.09z"/></svg></span>
+              <span class="svc-name">Canvas</span>
+            </button>
+
+            <button type="button" class="service-card svc-blue" role="listitem" aria-label="abrir correo institucional">
+              <span class="svc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></span>
+              <span class="svc-name">Correo</span>
+            </button>
+
+            <button type="button" class="service-card svc-teal" role="listitem" aria-label="abrir biblioteca digital">
+              <span class="svc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12V2zm-2 16H6V4h10v14z"/></svg></span>
+              <span class="svc-name">Biblioteca digital</span>
+            </button>
+
+            <!-- tarjeta bibliolibre integrada -->
+            <button type="button" id="open-bibliolibre" class="service-card svc-bibliolibre" role="listitem"
+              aria-label="abrir bibliolibre, repositorio y conversor colaborativo de bibliografia universitaria accesible. abre una ventana con catalogo, carga y lector accesible"
+              aria-haspopup="dialog" aria-controls="bibliolibre-modal">
+              <span class="svc-badge" aria-hidden="true">nuevo</span>
+              <span class="svc-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M21 4H7a2 2 0 0 0-2 2v13a3 3 0 0 1 3-3h13V4zM7 18a1 1 0 0 0-1 1v1h13v-2H7zM3 6H2v14a2 2 0 0 0 2 2h15v-2H4V6z"/>
+                  <path d="M16 8.5v5l2-1 2 1v-5z" opacity="0.9"/>
+                </svg>
+              </span>
+              <span class="svc-name">BiblioLibre</span>
+              <span class="svc-sub">lectura accesible</span>
+            </button>
+
+            <button type="button" class="service-card svc-purple" role="listitem" aria-label="abrir autoservicio">
+              <span class="svc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19.14 12.94a7.43 7.43 0 0 0 .05-.94 7.43 7.43 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.16 7.16 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.55-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.75 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.43 7.43 0 0 0-.05.94 7.43 7.43 0 0 0 .05.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .61.22l2.39-.96c.49.39 1.03.7 1.62.94l.36 2.54a.5.5 0 0 0 .5.42h3.84a.5.5 0 0 0 .5-.42l.36-2.54c.59-.24 1.13-.55 1.62-.94l2.39.96a.5.5 0 0 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64zM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5z"/></svg></span>
+              <span class="svc-name">Autoservicio</span>
+            </button>
+
+            <button type="button" class="service-card svc-navy" role="listitem" aria-label="abrir teams">
+              <span class="svc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-6 8v-1c0-2.21 3.58-4 6-4 .62 0 1.31.11 2 .3A5.5 5.5 0 0 0 12.5 20H6zm12.5-6a3.5 3.5 0 1 0-3.5-3.5 3.5 3.5 0 0 0 3.5 3.5zm0 1c-1.29 0-3.87.65-3.87 1.94V20H22v-3.06c0-1.29-2.21-1.94-3.5-1.94z"/></svg></span>
+              <span class="svc-name">Microsoft Teams</span>
+            </button>
+
+            <button type="button" class="service-card svc-orange" role="listitem" aria-label="abrir ayuda">
+              <span class="svc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 18h2v-2h-2v2zm1-16a9 9 0 0 0-9 9h2a7 7 0 1 1 7 7v3h2v-1.17A9 9 0 0 0 12 2z"/></svg></span>
+              <span class="svc-name">Mesa de ayuda</span>
+            </button>
+
+            <button type="button" class="service-card svc-green" role="listitem" aria-label="abrir onedrive">
+              <span class="svc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4a7.49 7.49 0 0 0-7.35 6.04A5.994 5.994 0 0 0 0 16a6 6 0 0 0 6 6h13a5 5 0 0 0 .35-9.96z"/></svg></span>
+              <span class="svc-name">OneDrive</span>
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- modal bibliolibre -->
+  <div id="bibliolibre-modal" class="bl-modal-backdrop" aria-hidden="true">
+    <div id="bibliolibre-dialog" class="bl-modal" role="dialog" aria-modal="true" aria-labelledby="bl-modal-title" aria-describedby="bl-modal-desc" tabindex="-1">
+      <header class="bl-modal-header">
+        <div class="bl-modal-brand">
+          <div class="bl-modal-brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M21 4H7a2 2 0 0 0-2 2v13a3 3 0 0 1 3-3h13V4zM7 18a1 1 0 0 0-1 1v1h13v-2H7zM3 6H2v14a2 2 0 0 0 2 2h15v-2H4V6z"/></svg>
+          </div>
+          <div>
+            <h2 id="bl-modal-title" class="bl-modal-title">BiblioLibre</h2>
+            <p id="bl-modal-desc" class="bl-modal-sub">repositorio y conversor colaborativo de bibliografia universitaria accesible</p>
+          </div>
+        </div>
+        <button type="button" id="close-bibliolibre" class="bl-close-btn" aria-label="cerrar bibliolibre">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </header>
+
+      <div class="bl-modal-body">
+        <div class="ai-notice" role="note" aria-label="aviso sobre uso de inteligencia artificial">
+          <strong>aviso de transparencia (ia y accesibilidad)</strong>
+          <p>este prototipo simula ocr y limpieza estructural con ia bajo demanda y cache compartida. los resultados pueden contener errores en escaneos complejos, tablas irregulares o formulas. antes de uso academico formal, se recomienda validacion humana. no se usan datos personales en la demo.</p>
+        </div>
+
+        <div id="bl-live" class="visually-hidden-live" aria-live="polite" aria-atomic="true"></div>
+
+        <!-- vista 1: catalogo y carga -->
+        <section id="view-catalog" class="bl-view" aria-hidden="false" aria-labelledby="catalog-heading">
+          <div class="bl-view-header">
+            <h2 id="catalog-heading">vista 1: catalogo y carga accesible</h2>
+            <p>busca un texto de ejemplo o simula la carga de un pdf escaneado/bloqueado. todo funciona con teclado.</p>
+          </div>
+
+          <div class="bl-toolbar">
+            <div class="field" style="flex:1;min-width:240px;">
+              <label for="catalog-search">buscar en catalogo</label>
+              <input id="catalog-search" type="search" autocomplete="off" placeholder="ej: argumentacion juridica o codigo civil" aria-describedby="catalog-search-hint">
+              <span id="catalog-search-hint" class="sr-only">escribe para filtrar por titulo, carrera, asignatura o descripcion</span>
+            </div>
+          </div>
+          <p id="catalog-status" class="status-msg" aria-live="polite"></p>
+
+          <div class="catalog-layout">
+            <div class="panel">
+              <h3>textos disponibles</h3>
+              <p>selecciona un texto para abrirlo en el visor accesible.</p>
+              <ul id="book-list" class="book-list" aria-label="resultados del catalogo"></ul>
+            </div>
+
+            <div style="display:grid;gap:1rem;">
+              <div class="panel upload-panel">
+                <h3>cargar o simular pdf</h3>
+                <p>simula el flujo: pdf escaneado/bloqueado a version estructurada accesible.</p>
+                <form id="upload-form">
+                  <div class="field">
+                    <label for="pdf-input">archivo pdf (simulado)</label>
+                    <input id="pdf-input" type="file" accept=".pdf,application/pdf" aria-describedby="pdf-hint">
+                    <span id="pdf-hint" class="sr-only">puedes seleccionar un pdf; la demo simula el procesamiento accesible</span>
+                  </div>
+                  <button type="submit" class="btn btn-primary">procesar y abrir lector</button>
+                </form>
+                <p id="upload-status" class="status-msg" aria-live="polite"></p>
+              </div>
+
+              <div class="panel">
+                <h3>cache colaborativa (simulada)</h3>
+                <p>textos ya procesados para reutilizacion por carrera/asignatura.</p>
+                <ul id="cache-list" class="cache-list" aria-label="elementos en cache"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- vista 2: visor -->
+        <section id="view-reader" class="bl-view" aria-hidden="true" aria-labelledby="reader-title">
+          <div class="reader-topbar">
+            <div>
+              <h2 id="reader-title" tabindex="-1">visor de estudio accesible</h2>
+              <p id="reader-meta" class="reader-meta"></p>
+            </div>
+            <button type="button" id="back-to-catalog" class="btn btn-secondary">volver al catalogo</button>
+          </div>
+
+          <div class="reader-controls" aria-label="controles del lector">
+            <div class="control-group">
+              <h3>lectura en voz alta</h3>
+              <div class="control-row" style="margin-bottom:0.5rem;">
+                <button type="button" id="btn-speak" class="btn btn-primary btn-sm">leer</button>
+                <button type="button" id="btn-pause" class="btn btn-secondary btn-sm" disabled>pausar</button>
+                <button type="button" id="btn-stop" class="btn btn-secondary btn-sm" disabled>detener</button>
+              </div>
+              <div class="control-row" style="margin-bottom:0.5rem;">
+                <label for="speech-rate">velocidad: <span id="rate-value" class="speed-val">1.0x</span></label>
+                <input id="speech-rate" type="range" min="0.5" max="2" step="0.1" value="1" aria-describedby="rate-hint">
+                <span id="rate-hint" class="sr-only">ajusta la velocidad de lectura de 0.5 a 2</span>
+              </div>
+              <div class="control-row">
+                <button type="button" id="btn-prev-section" class="btn btn-secondary btn-sm">seccion anterior</button>
+                <button type="button" id="btn-next-section" class="btn btn-secondary btn-sm">seccion siguiente</button>
+              </div>
+              <div class="control-row" style="margin-top:0.4rem;">
+                <button type="button" id="btn-prev-block" class="btn btn-secondary btn-sm">parrafo anterior</button>
+                <button type="button" id="btn-next-block" class="btn btn-secondary btn-sm">parrafo siguiente</button>
+              </div>
+              <p id="tts-status" class="status-msg" aria-live="polite"></p>
+            </div>
+
+            <div class="control-group">
+              <h3>busqueda interna</h3>
+              <div class="field">
+                <label for="reader-search">buscar en el texto</label>
+                <input id="reader-search" type="search" placeholder="ej: motivacion" autocomplete="off">
+              </div>
+              <div class="control-row" style="margin-top:0.5rem;">
+                <button type="button" id="btn-search-text" class="btn btn-secondary btn-sm">buscar</button>
+                <button type="button" id="btn-clear-search" class="btn btn-secondary btn-sm">limpiar</button>
+              </div>
+              <p id="search-status" class="status-msg" aria-live="polite"></p>
+            </div>
+
+            <div class="control-group">
+              <h3>marcadores y descarga</h3>
+              <div class="control-row" style="margin-bottom:0.5rem;">
+                <button type="button" id="btn-bookmark" class="btn btn-secondary btn-sm">agregar marcador (ctrl+m)</button>
+              </div>
+              <div class="control-row" style="margin-bottom:0.5rem;">
+                <button type="button" id="btn-download-epub" class="btn btn-primary btn-sm">descargar .epub</button>
+                <button type="button" id="btn-download-txt" class="btn btn-secondary btn-sm">descargar texto limpio</button>
+              </div>
+              <p id="download-status" class="status-msg" aria-live="polite"></p>
+              <p id="bookmark-status" class="status-msg" aria-live="polite"></p>
+              <details>
+                <summary style="cursor:pointer;font-weight:600;color:#334155;">ver marcadores</summary>
+                <ul id="bookmarks-list" style="margin:0.5rem 0 0;padding-left:1.2rem;font-size:0.9rem;"></ul>
+              </details>
+            </div>
+          </div>
+
+          <div class="reader-layout">
+            <nav class="reader-toc" aria-labelledby="toc-heading">
+              <h3 id="toc-heading">indice navegable</h3>
+              <ul id="toc-list" class="toc-list"></ul>
+            </nav>
+
+            <div class="reader-content-wrap">
+              <div class="view-toggle-row" role="group" aria-label="modo de vista">
+                <span>vista:</span>
+                <button type="button" id="btn-view-clean" class="btn btn-secondary btn-sm toggle-btn" aria-pressed="true">despues (limpia)</button>
+                <button type="button" id="btn-view-raw" class="btn btn-secondary btn-sm toggle-btn" aria-pressed="false">antes (cruda/escaneada)</button>
+              </div>
+              <p id="view-status" class="status-msg" aria-live="polite"></p>
+
+              <section id="raw-pane" class="content-pane" aria-label="version antes, texto crudo o escaneado" hidden>
+                <p style="margin-top:0;color:#7c2d12;font-weight:600;font-size:0.92rem;">vista antes: simulacion de pdf escaneado/bloqueado con ruido de lectura.</p>
+                <pre id="raw-content" class="raw-scan" tabindex="0"></pre>
+              </section>
+
+              <section id="clean-pane" class="content-pane active" aria-label="version despues, texto limpio y estructurado">
+                <article id="clean-content" class="clean-reading"></article>
+              </section>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/epub.js"></script>
+  <script src="js/ua-app.js"></script>
+</body>
+</html>
