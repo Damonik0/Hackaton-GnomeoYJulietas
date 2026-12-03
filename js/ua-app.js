@@ -68,6 +68,10 @@
 
   var liveRegion = document.getElementById('bl-live');
 
+  // control de voz al recorrer cuadritos con flechas o foco
+  var lastSpokenKey = '';
+  var lastSpokenTime = 0;
+
   var state = {
     currentBook: null,
     currentView: 'catalog',
@@ -108,12 +112,140 @@
     return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   }
 
+  // verifica si el modal bibliolibre esta actualmente abierto
+  function isModalOpen() {
+    return !!(backdrop && dialog && backdrop.getAttribute('aria-hidden') === 'false');
+  }
+
+  // obtiene los elementos enfocables visibles dentro del alcance indicado
   function getFocusable(container) {
-    return Array.prototype.slice.call(container.querySelectorAll(
-      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-    )).filter(function (el) {
-      return el.offsetParent !== null || container === el;
+    var root = container || document;
+    return Array.prototype.slice.call(
+      root.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter(function (el) {
+      if (el.offsetParent === null && container !== el) return false;
+      var hiddenAncestor = el.closest('[aria-hidden="true"], [hidden]');
+      if (hiddenAncestor && hiddenAncestor !== root) return false;
+      return true;
     });
+  }
+
+  // obtiene los elementos enfocables visibles de la vista activa dentro del modal
+  function getModalActiveFocusables() {
+    if (!dialog) return [];
+    var activeView = (state.currentView === 'reader') ? viewReader : viewCatalog;
+    var headerClose = closeBtn ? [closeBtn] : [];
+    var viewItems = activeView ? getFocusable(activeView) : [];
+    var combined = headerClose.concat(viewItems);
+    return combined.filter(function (el, pos) {
+      return combined.indexOf(el) === pos;
+    });
+  }
+
+  // lee en voz alta y anuncia el nombre o accion del elemento activo
+  function speakTileLabel(el) {
+    if (!el) return;
+
+    // si el modal esta abierto, solo leer elementos que esten dentro del modal
+    if (isModalOpen() && !dialog.contains(el)) return;
+
+    var ariaLabel = el.getAttribute('aria-label');
+    var text = (ariaLabel || el.innerText || el.textContent || '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!text) return;
+
+    // evita repetir el mismo texto si focusin y keydown ocurren casi a la vez
+    var now = Date.now();
+    var key = text.toLowerCase();
+    if (key === lastSpokenKey && now - lastSpokenTime < 700) return;
+    lastSpokenKey = key;
+    lastSpokenTime = now;
+
+    announce(text);
+
+    // si el lector del libro esta leyendo activamente, no interrumpir la lectura del libro
+    if (state.speech.speaking) return;
+
+    if (state.speech.supported) {
+      try {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = 'es-CL';
+        u.rate = parseFloat((rateInput && rateInput.value) || '1.05') || 1.05;
+        window.speechSynthesis.speak(u);
+      } catch (err) {
+        // si falla speechSynthesis, queda anunciado en aria-live
+      }
+    }
+  }
+
+  // busca la grilla principal de cajitas visible en pantalla (solo cuando el modal esta cerrado)
+  function getMainServiceGrid() {
+    if (isModalOpen()) return null;
+    var grids = document.querySelectorAll('.ua-grid, .services-grid');
+    for (var i = 0; i < grids.length; i++) {
+      var items = getFocusable(grids[i]);
+      if (items.length) return { grid: grids[i], items: items };
+    }
+    return null;
+  }
+
+  function moveInGrid(items, currentEl, key, allowEscapeEdges) {
+    var idx = items.indexOf(currentEl);
+    if (idx === -1 || !items.length) return null;
+
+    var currentRect = currentEl.getBoundingClientRect();
+    var sameRow = items.filter(function (item) {
+      return Math.abs(item.getBoundingClientRect().top - currentRect.top) < 12;
+    });
+    var cols = Math.max(1, sameRow.length);
+
+    if (allowEscapeEdges) {
+      // si esta en el borde superior y aprieta flecha arriba, sale hacia el elemento previo de la pagina
+      if (key === 'ArrowUp' && idx - cols < 0) {
+        var allFocusable = getFocusable(document);
+        var firstGridItem = items[0];
+        var globalIdx = allFocusable.indexOf(firstGridItem);
+        if (globalIdx > 0) return allFocusable[globalIdx - 1];
+        return items[0];
+      }
+
+      // si esta en el borde inferior y aprieta flecha abajo, salta al siguiente control fuera de la grilla
+      if (key === 'ArrowDown' && idx + cols >= items.length) {
+        var allFocusableDown = getFocusable(document);
+        var lastGridItem = items[items.length - 1];
+        var globalIdxDown = allFocusableDown.indexOf(lastGridItem);
+        if (globalIdxDown !== -1 && globalIdxDown + 1 < allFocusableDown.length) {
+          return allFocusableDown[globalIdxDown + 1];
+        }
+        return items[items.length - 1];
+      }
+    }
+
+    var nextIdx = idx;
+    if (key === 'ArrowRight') nextIdx = Math.min(items.length - 1, idx + 1);
+    else if (key === 'ArrowLeft') nextIdx = Math.max(0, idx - 1);
+    else if (key === 'ArrowDown') nextIdx = Math.min(items.length - 1, idx + cols);
+    else if (key === 'ArrowUp') nextIdx = Math.max(0, idx - cols);
+
+    return items[nextIdx] || null;
+  }
+
+  // mueve linealmente entre los elementos visibles del modal cuando no esta en una subgrilla
+  function moveInModalLinear(currentEl, key) {
+    var items = getModalActiveFocusables();
+    if (!items.length) return null;
+    var idx = items.indexOf(currentEl);
+    if (idx === -1) return items[0];
+
+    if (key === 'ArrowDown' || key === 'ArrowRight') {
+      return items[Math.min(items.length - 1, idx + 1)];
+    }
+    if (key === 'ArrowUp' || key === 'ArrowLeft') {
+      return items[Math.max(0, idx - 1)];
+    }
+    return currentEl;
   }
 
   // modal
@@ -125,8 +257,10 @@
     renderCache();
     showCatalogView();
     setTimeout(function () {
-      var focusables = getFocusable(dialog);
-      (focusables[0] || closeBtn).focus();
+      var focusables = getModalActiveFocusables();
+      var firstTarget = focusables[0] || closeBtn;
+      firstTarget.focus();
+      speakTileLabel(firstTarget);
     }, 0);
     announce('dialogo bibliolibre abierto');
   }
@@ -136,18 +270,21 @@
     backdrop.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
     announce('dialogo bibliolibre cerrado');
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
+    if (lastFocus && lastFocus.focus) {
+      lastFocus.focus();
+      speakTileLabel(lastFocus);
+    }
   }
 
   function trapFocus(e) {
-    if (backdrop.getAttribute('aria-hidden') !== 'false') return;
+    if (!isModalOpen()) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       closeModal();
       return;
     }
     if (e.key !== 'Tab') return;
-    var focusables = getFocusable(dialog);
+    var focusables = getModalActiveFocusables();
     if (!focusables.length) { e.preventDefault(); return; }
     var first = focusables[0];
     var last = focusables[focusables.length - 1];
@@ -179,7 +316,10 @@
     loadBookmarks();
     renderBookmarks();
     setViewMode('clean');
-    setTimeout(function () { readerTitle.focus(); }, 0);
+    setTimeout(function () {
+      readerTitle.focus();
+      speakTileLabel(readerTitle);
+    }, 0);
   }
 
   // catalogo
@@ -204,13 +344,14 @@
     }
     bookList.innerHTML = filtered.map(function (b) {
       var tags = (b.tags || []).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('');
+      var ariaDesc = 'abrir ' + b.title + ', ' + b.career + ', ' + b.course;
       return '<li class="book-card">' +
         '<h3>' + esc(b.title) + '</h3>' +
         '<div class="book-meta">' + esc(b.career) + ' · ' + esc(b.course) + ' · ' + esc(b.status) + '</div>' +
         '<p>' + esc(b.description) + '</p>' +
         '<div class="tag-row" aria-label="etiquetas">' + tags + '</div>' +
         '<div class="book-actions">' +
-          '<button type="button" class="btn btn-primary btn-sm" data-open-book="' + esc(b.id) + '">Abrir en lector accesible</button>' +
+          '<button type="button" class="btn btn-primary btn-sm" aria-label="' + esc(ariaDesc) + '" data-open-book="' + esc(b.id) + '">Abrir en lector accesible</button>' +
         '</div>' +
       '</li>';
     }).join('');
@@ -227,7 +368,7 @@
       lines.push(s.title.toUpperCase());
       (s.paragraphs || []).forEach(function (p) {
         // simular ruido de escaneo
-        var noisy = p.replace(/ci[oó]n/g, 'ci-\non').replace(/estudiante/g, 'estu-\ndiante');
+        var noisy = p.replace(/cion/g, 'ci-\non').replace(/estudiante/g, 'estu-\ndiante');
         lines.push(noisy);
       });
       if (s.table) {
@@ -436,7 +577,6 @@
       return '<li><button type="button" class="btn btn-secondary btn-sm" data-goto-bookmark="' + i + '">' + esc(bm.label) + '</button> ' +
         '<button type="button" class="btn btn-danger btn-sm" data-remove-bookmark="' + i + '" aria-label="eliminar marcador ' + esc(bm.label) + '">eliminar</button></li>';
     }).join('');
-    // marcar bloques
     Array.prototype.forEach.call(cleanContent.querySelectorAll('.is-bookmarked'), function (el) { el.classList.remove('is-bookmarked'); });
     state.bookmarks.forEach(function (bm) {
       var el = cleanContent.querySelector('[data-block-index="' + bm.blockIndex + '"]');
@@ -577,142 +717,231 @@
   // eventos
   if (openBtn) openBtn.addEventListener('click', openModal);
   if (closeBtn) closeBtn.addEventListener('click', closeModal);
-  backdrop.addEventListener('click', function (e) { if (e.target === backdrop) closeModal(); });
+  if (backdrop) backdrop.addEventListener('click', function (e) { if (e.target === backdrop) closeModal(); });
   document.addEventListener('keydown', trapFocus);
 
-  searchInput.addEventListener('input', function (e) { renderCatalog(e.target.value); });
-
-  bookList.addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-open-book]');
-    if (!btn) return;
-    var id = btn.getAttribute('data-open-book');
-    var book = books.find(function (b) { return b.id === id; });
-    if (book) showReaderView(book);
+  // lectura en voz al entrar con foco a recuadros o controles (restringida al modal si esta abierto)
+  document.addEventListener('focusin', function (e) {
+    if (isModalOpen() && !dialog.contains(e.target)) return;
+    var target = e.target.closest('.ua-tile, .service-card, .book-card button, .toc-list a, .btn, .ua-tool-btn, .ua-avatar-btn, .ua-fab, #close-bibliolibre, #pdf-input, #catalog-search, #reader-search');
+    if (target) {
+      speakTileLabel(target);
+    }
   });
 
-  uploadForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var file = pdfInput.files && pdfInput.files[0];
-    if (!file) {
-      setStatus(uploadStatus, 'selecciona un archivo pdf para simular el procesamiento.', 'error');
-      pdfInput.focus();
+  // navegacion direccional con flechas: aislada al modal cuando esta abierto, o a las cajitas en el portal
+  document.addEventListener('keydown', function (e) {
+    var arrows = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+    if (arrows.indexOf(e.key) === -1) return;
+
+    var active = document.activeElement;
+    var tag = active && active.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+    // si el modal esta abierto, todo movimiento con flechas ocurre solo dentro del modal
+    if (isModalOpen()) {
+      var subGrid = active && active.closest('.book-list, .toc-list');
+      var modalNext = null;
+
+      if (subGrid) {
+        var subItems = getFocusable(subGrid);
+        modalNext = moveInGrid(subItems, active, e.key, false);
+      } else {
+        modalNext = moveInModalLinear(active, e.key);
+      }
+
+      if (modalNext && modalNext !== active) {
+        e.preventDefault();
+        modalNext.focus();
+        speakTileLabel(modalNext);
+      }
       return;
     }
-    setStatus(uploadStatus, 'procesando pdf: ocr, limpieza estructural y etiquetado semantico (simulado)...', '');
-    var btn = uploadForm.querySelector('button[type="submit"]');
-    btn.disabled = true;
-    setTimeout(function () {
-      setStatus(uploadStatus, 'procesamiento completado. abriendo version accesible en cache compartida (simulada).', 'ok');
-      btn.disabled = false;
-      // abrir primer libro como resultado simulado
-      var demo = books[0];
-      showReaderView(demo);
-    }, 900);
-  });
 
-  backToCatalog.addEventListener('click', function () {
-    showCatalogView();
-    setTimeout(function () { searchInput.focus(); }, 0);
-  });
+    // si el modal esta cerrado, permite entrar y moverse por las cajitas sin usar tab
+    var mainGridInfo = getMainServiceGrid();
+    if (!mainGridInfo) return;
 
-  btnViewClean.addEventListener('click', function () { setViewMode('clean'); });
-  btnViewRaw.addEventListener('click', function () { setViewMode('raw'); });
-
-  tocList.addEventListener('click', function (e) {
-    var a = e.target.closest('a[data-toc-id]');
-    if (!a) return;
-    e.preventDefault();
-    scrollToSection(a.getAttribute('data-toc-id'));
-  });
-
-  // delegacion para enlaces de nota al pie dentro del contenido limpio
-  cleanContent.addEventListener('click', function (e) {
-    var a = e.target.closest('a[href^="#"]');
-    if (!a) return;
-    var id = a.getAttribute('href').slice(1);
-    var target = cleanContent.querySelector('#' + cssEscape(id));
-    if (target) {
-      e.preventDefault();
-      target.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-      target.focus({ preventScroll: true });
-    }
-  });
-
-  // busqueda
-  btnSearchText.addEventListener('click', doSearch);
-  readerSearch.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doSearch(); } });
-  btnClearSearch.addEventListener('click', function () {
-    readerSearch.value = '';
-    clearSearchHits();
-    setStatus(searchStatus, 'busqueda limpiada.', '');
-    readerSearch.focus();
-  });
-
-  // marcadores
-  btnBookmark.addEventListener('click', addBookmark);
-  bookmarksList.addEventListener('click', function (e) {
-    var go = e.target.closest('[data-goto-bookmark]');
-    var rm = e.target.closest('[data-remove-bookmark]');
-    if (go) {
-      var bm = state.bookmarks[parseInt(go.getAttribute('data-goto-bookmark'), 10)];
-      if (bm) {
-        var el = cleanContent.querySelector('[data-block-index="' + bm.blockIndex + '"]');
-        if (el) { setViewMode('clean'); el.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); el.focus({ preventScroll: true }); }
+    var inServiceGrid = active && active.closest('.ua-grid, .services-grid');
+    if (!inServiceGrid) {
+      var firstItem = mainGridInfo.items[0];
+      if (firstItem) {
+        e.preventDefault();
+        firstItem.focus();
+        speakTileLabel(firstItem);
       }
+      return;
     }
-    if (rm) {
-      var i = parseInt(rm.getAttribute('data-remove-bookmark'), 10);
-      state.bookmarks.splice(i, 1);
-      saveBookmarks();
-      renderBookmarks();
-      setStatus(bookmarkStatus, 'marcador eliminado.', 'ok');
+
+    var nextEl = moveInGrid(mainGridInfo.items, active, e.key, true);
+    if (nextEl && nextEl !== active) {
+      e.preventDefault();
+      nextEl.focus();
+      speakTileLabel(nextEl);
     }
   });
 
-  // tts
-  rateInput.addEventListener('input', function () { rateValue.textContent = parseFloat(rateInput.value).toFixed(1) + 'x'; });
-  btnSpeak.addEventListener('click', function () { setViewMode('clean'); speakFrom(state.speech.index || 0); });
-  btnPause.addEventListener('click', function () {
-    if (!state.speech.supported) return;
-    if (!state.speech.speaking) return;
-    if (state.speech.paused) {
-      window.speechSynthesis.resume();
-      state.speech.paused = false;
-      setStatus(ttsStatus, 'lectura reanudada.', 'ok');
-    } else {
-      window.speechSynthesis.pause();
-      state.speech.paused = true;
-      setStatus(ttsStatus, 'lectura en pausa.', 'ok');
-    }
-    updateTtsButtons();
-  });
-  btnStop.addEventListener('click', function () { stopSpeech(); setStatus(ttsStatus, 'lectura detenida.', ''); });
-  btnPrevSection.addEventListener('click', function () { var idx = findSectionBlockIndex(-1); state.speech.index = idx; if (state.speech.speaking) speakFrom(idx); else { setViewMode('clean'); state.speech.blocks[idx].scrollIntoView({ block: 'start' }); state.speech.blocks[idx].focus({ preventScroll: true }); } });
-  btnNextSection.addEventListener('click', function () { var idx = findSectionBlockIndex(1); state.speech.index = idx; if (state.speech.speaking) speakFrom(idx); else { setViewMode('clean'); state.speech.blocks[idx].scrollIntoView({ block: 'start' }); state.speech.blocks[idx].focus({ preventScroll: true }); } });
-  btnPrevBlock.addEventListener('click', function () { state.speech.index = Math.max(0, state.speech.index - 1); if (state.speech.speaking) speakFrom(state.speech.index); else { var b = state.speech.blocks[state.speech.index]; if (b) { setViewMode('clean'); b.scrollIntoView({ block: 'center' }); b.focus({ preventScroll: true }); } } });
-  btnNextBlock.addEventListener('click', function () { state.speech.index = Math.min(state.speech.blocks.length - 1, state.speech.index + 1); if (state.speech.speaking) speakFrom(state.speech.index); else { var b = state.speech.blocks[state.speech.index]; if (b) { setViewMode('clean'); b.scrollIntoView({ block: 'center' }); b.focus({ preventScroll: true }); } } });
+  if (searchInput) searchInput.addEventListener('input', function (e) { renderCatalog(e.target.value); });
 
-  // descargas
-  btnEpub.addEventListener('click', function () {
-    if (!state.currentBook) return;
-    try {
-      window.BiblioLibreEPUB.generate(state.currentBook);
-      setStatus(downloadStatus, 'descarga epub iniciada.', 'ok');
-    } catch (e) {
-      setStatus(downloadStatus, 'no se pudo generar el epub en este navegador.', 'error');
-    }
-  });
-  btnTxt.addEventListener('click', function () {
-    if (!state.currentBook) return;
-    var txt = buildPlainText(state.currentBook);
-    var name = state.currentBook.id + '-texto-limpio.txt';
-    downloadBlob(name, txt, 'text/plain;charset=utf-8');
-    setStatus(downloadStatus, 'descarga de texto limpio iniciada.', 'ok');
-  });
+  if (bookList) {
+    bookList.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-open-book]');
+      if (!btn) return;
+      var id = btn.getAttribute('data-open-book');
+      var book = books.find(function (b) { return b.id === id; });
+      if (book) showReaderView(book);
+    });
+  }
 
-  // atajo ctrl+m para marcador cuando modal abierto
+  if (uploadForm) {
+    uploadForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var file = pdfInput.files && pdfInput.files[0];
+      if (!file) {
+        setStatus(uploadStatus, 'selecciona un archivo pdf para simular el procesamiento.', 'error');
+        pdfInput.focus();
+        return;
+      }
+      setStatus(uploadStatus, 'procesando pdf: ocr, limpieza estructural y etiquetado semantico (simulado)...', '');
+      var btn = uploadForm.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      setTimeout(function () {
+        setStatus(uploadStatus, 'procesamiento completado. abriendo version accesible en cache compartida (simulada).', 'ok');
+        btn.disabled = false;
+        var demo = books[0];
+        showReaderView(demo);
+      }, 900);
+    });
+  }
+
+  if (backToCatalog) {
+    backToCatalog.addEventListener('click', function () {
+      showCatalogView();
+      setTimeout(function () {
+        searchInput.focus();
+        speakTileLabel(searchInput);
+      }, 0);
+    });
+  }
+
+  if (btnViewClean) btnViewClean.addEventListener('click', function () { setViewMode('clean'); });
+  if (btnViewRaw) btnViewRaw.addEventListener('click', function () { setViewMode('raw'); });
+
+  if (tocList) {
+    tocList.addEventListener('click', function (e) {
+      var a = e.target.closest('a[data-toc-id]');
+      if (!a) return;
+      e.preventDefault();
+      scrollToSection(a.getAttribute('data-toc-id'));
+    });
+  }
+
+  if (cleanContent) {
+    cleanContent.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      var id = a.getAttribute('href').slice(1);
+      var target = cleanContent.querySelector('#' + cssEscape(id));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+        target.focus({ preventScroll: true });
+      }
+    });
+  }
+
+  if (btnSearchText) btnSearchText.addEventListener('click', doSearch);
+  if (readerSearch) {
+    readerSearch.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doSearch(); } });
+  }
+  if (btnClearSearch) {
+    btnClearSearch.addEventListener('click', function () {
+      readerSearch.value = '';
+      clearSearchHits();
+      setStatus(searchStatus, 'busqueda limpiada.', '');
+      readerSearch.focus();
+    });
+  }
+
+  if (btnBookmark) btnBookmark.addEventListener('click', addBookmark);
+  if (bookmarksList) {
+    bookmarksList.addEventListener('click', function (e) {
+      var go = e.target.closest('[data-goto-bookmark]');
+      var rm = e.target.closest('[data-remove-bookmark]');
+      if (go) {
+        var bm = state.bookmarks[parseInt(go.getAttribute('data-goto-bookmark'), 10)];
+        if (bm) {
+          var el = cleanContent.querySelector('[data-block-index="' + bm.blockIndex + '"]');
+          if (el) { setViewMode('clean'); el.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); el.focus({ preventScroll: true }); }
+        }
+      }
+      if (rm) {
+        var i = parseInt(rm.getAttribute('data-remove-bookmark'), 10);
+        state.bookmarks.splice(i, 1);
+        saveBookmarks();
+        renderBookmarks();
+        setStatus(bookmarkStatus, 'marcador eliminado.', 'ok');
+      }
+    });
+  }
+
+  if (rateInput) {
+    rateInput.addEventListener('input', function () { rateValue.textContent = parseFloat(rateInput.value).toFixed(1) + 'x'; });
+  }
+  if (btnSpeak) btnSpeak.addEventListener('click', function () { setViewMode('clean'); speakFrom(state.speech.index || 0); });
+  if (btnPause) {
+    btnPause.addEventListener('click', function () {
+      if (!state.speech.supported) return;
+      if (!state.speech.speaking) return;
+      if (state.speech.paused) {
+        window.speechSynthesis.resume();
+        state.speech.paused = false;
+        setStatus(ttsStatus, 'lectura reanudada.', 'ok');
+      } else {
+        window.speechSynthesis.pause();
+        state.speech.paused = true;
+        setStatus(ttsStatus, 'lectura en pausa.', 'ok');
+      }
+      updateTtsButtons();
+    });
+  }
+  if (btnStop) btnStop.addEventListener('click', function () { stopSpeech(); setStatus(ttsStatus, 'lectura detenida.', ''); });
+  if (btnPrevSection) {
+    btnPrevSection.addEventListener('click', function () { var idx = findSectionBlockIndex(-1); state.speech.index = idx; if (state.speech.speaking) speakFrom(idx); else { setViewMode('clean'); state.speech.blocks[idx].scrollIntoView({ block: 'start' }); state.speech.blocks[idx].focus({ preventScroll: true }); } });
+  }
+  if (btnNextSection) {
+    btnNextSection.addEventListener('click', function () { var idx = findSectionBlockIndex(1); state.speech.index = idx; if (state.speech.speaking) speakFrom(idx); else { setViewMode('clean'); state.speech.blocks[idx].scrollIntoView({ block: 'start' }); state.speech.blocks[idx].focus({ preventScroll: true }); } });
+  }
+  if (btnPrevBlock) {
+    btnPrevBlock.addEventListener('click', function () { state.speech.index = Math.max(0, state.speech.index - 1); if (state.speech.speaking) speakFrom(state.speech.index); else { var b = state.speech.blocks[state.speech.index]; if (b) { setViewMode('clean'); b.scrollIntoView({ block: 'center' }); b.focus({ preventScroll: true }); } } });
+  }
+  if (btnNextBlock) {
+    btnNextBlock.addEventListener('click', function () { state.speech.index = Math.min(state.speech.blocks.length - 1, state.speech.index + 1); if (state.speech.speaking) speakFrom(state.speech.index); else { var b = state.speech.blocks[state.speech.index]; if (b) { setViewMode('clean'); b.scrollIntoView({ block: 'center' }); b.focus({ preventScroll: true }); } } });
+  }
+
+  if (btnEpub) {
+    btnEpub.addEventListener('click', function () {
+      if (!state.currentBook) return;
+      try {
+        window.BiblioLibreEPUB.generate(state.currentBook);
+        setStatus(downloadStatus, 'descarga epub iniciada.', 'ok');
+      } catch (e) {
+        setStatus(downloadStatus, 'no se pudo generar el epub en este navegador.', 'error');
+      }
+    });
+  }
+  if (btnTxt) {
+    btnTxt.addEventListener('click', function () {
+      if (!state.currentBook) return;
+      var txt = buildPlainText(state.currentBook);
+      var name = state.currentBook.id + '-texto-limpio.txt';
+      downloadBlob(name, txt, 'text/plain;charset=utf-8');
+      setStatus(downloadStatus, 'descarga de texto limpio iniciada.', 'ok');
+    });
+  }
+
   document.addEventListener('keydown', function (e) {
-    if (backdrop.getAttribute('aria-hidden') !== 'false') return;
+    if (!isModalOpen()) return;
     if ((e.ctrlKey || e.metaKey) && (e.key === 'm' || e.key === 'M')) {
       if (state.currentView === 'reader') { e.preventDefault(); addBookmark(); }
     }
